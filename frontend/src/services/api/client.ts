@@ -32,6 +32,7 @@ export const apiClient = {
     
     try {
       const response = await fetch(url, {
+        signal: AbortSignal.timeout(35_000),
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -56,6 +57,7 @@ export const apiClient = {
     
     try {
       const response = await fetch(url, {
+        signal: AbortSignal.timeout(35_000),
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
