@@ -1,0 +1,5 @@
+**
+!dist/
+!dist/**
+!deploy/static.caddy
+!deploy/compress.mjs

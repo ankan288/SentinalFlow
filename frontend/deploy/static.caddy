@@ -1,0 +1,14 @@
+:80 {
+  root * /srv
+  handle /assets/* {
+    file_server {
+      precompressed br
+    }
+  }
+  handle {
+    try_files {path} /index.html
+    file_server {
+      precompressed br
+    }
+  }
+}
