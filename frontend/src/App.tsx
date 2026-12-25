@@ -1,21 +1,22 @@
 import React from 'react';
-import { Events } from './routes/Events';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
-import { Dashboard } from './routes/Dashboard';
-import { Incidents } from './routes/Incidents';
-import { IncidentDetail } from './routes/IncidentDetail';
-import { AttackGraph } from './routes/AttackGraph';
-import { AIAnalyst } from './routes/AIAnalyst';
-import { AuditLog } from './routes/AuditLog';
-import { Login } from './routes/Login';
-import { Register } from './routes/Register';
 import { Welcome } from './routes/Welcome';
-import { Settings } from './routes/Settings';
-import { Profile } from './routes/Profile';
 import { DemoProvider } from './context/DemoContext';
 import { ResponseProvider } from './context/ResponseContext';
 import { authService } from './services/auth/authService';
+
+const Events = React.lazy(() => import('./routes/Events').then(m => ({ default: m.Events })));
+const Dashboard = React.lazy(() => import('./routes/Dashboard').then(m => ({ default: m.Dashboard })));
+const Incidents = React.lazy(() => import('./routes/Incidents').then(m => ({ default: m.Incidents })));
+const IncidentDetail = React.lazy(() => import('./routes/IncidentDetail').then(m => ({ default: m.IncidentDetail })));
+const AttackGraph = React.lazy(() => import('./routes/AttackGraph').then(m => ({ default: m.AttackGraph })));
+const AIAnalyst = React.lazy(() => import('./routes/AIAnalyst').then(m => ({ default: m.AIAnalyst })));
+const AuditLog = React.lazy(() => import('./routes/AuditLog').then(m => ({ default: m.AuditLog })));
+const Login = React.lazy(() => import('./routes/Login').then(m => ({ default: m.Login })));
+const Register = React.lazy(() => import('./routes/Register').then(m => ({ default: m.Register })));
+const Settings = React.lazy(() => import('./routes/Settings').then(m => ({ default: m.Settings })));
+const Profile = React.lazy(() => import('./routes/Profile').then(m => ({ default: m.Profile })));
 
 // Protected Route Wrapper
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -47,6 +48,7 @@ function App() {
     <DemoProvider>
       <ResponseProvider>
         <BrowserRouter>
+          <React.Suspense fallback={<p role="status">Loading view…</p>}>
           <Routes>
         <Route path="/" element={<Welcome />} />
         <Route path="/login" element={<Login />} />
@@ -71,6 +73,7 @@ function App() {
         {/* Catch-all 404 redirect */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
+          </React.Suspense>
       </BrowserRouter>
       </ResponseProvider>
     </DemoProvider>
