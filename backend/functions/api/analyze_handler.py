@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+from decimal import Decimal
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..', 'src'))
 from integrations.ai_agent_client import AIAgentClient
@@ -27,12 +28,14 @@ def get_incident_from_db(incident_id):
 
 def save_analysis_to_db(incident_id, analysis):
     try:
+        # DynamoDB rejects Python floats; retain the original JSON-ready response.
+        db_analysis = json.loads(json.dumps(analysis, allow_nan=False), parse_float=Decimal)
         table.update_item(
             Key={'IncidentId': incident_id},
             UpdateExpression="set Analysis = :a, #S = :s",
             ExpressionAttributeNames={'#S': 'Status'},
             ExpressionAttributeValues={
-                ':a': analysis,
+                ':a': db_analysis,
                 ':s': 'ANALYZED'
             }
         )
