@@ -18,6 +18,11 @@ Globals:
         LOCAL_TEST_MODE: "1"
   Api:
     TracingEnabled: True
+    MethodSettings:
+      - ResourcePath: "/*"
+        HttpMethod: "*"
+        ThrottlingRateLimit: 50
+        ThrottlingBurstLimit: 100
     Cors:
       AllowMethods: "'GET,POST,OPTIONS'"
       AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
