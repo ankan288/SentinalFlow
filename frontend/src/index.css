@@ -90,3 +90,18 @@
     @apply font-sans;
   }
 }
+
+/* Preserve keyboard focus and reserve the scrollbar during navigation. */
+html { scrollbar-gutter: stable; }
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes enter-view { from { opacity: .72; } to { opacity: 1; } }
+  main, [role="main"] { animation: enter-view 160ms ease-out; }
+}
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 16px; }
+  main { min-width: 0; overflow-wrap: anywhere; }
+}

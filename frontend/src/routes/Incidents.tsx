@@ -8,6 +8,8 @@ import type { Incident } from '../services/incidentsService';
 export const Incidents: React.FC = () => {
   const { isDemoMode } = useDemo();
   const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -15,9 +17,11 @@ export const Incidents: React.FC = () => {
     const fetchIncidents = async () => {
       try {
         setLoading(true);
+        setFailed(false);
         const data = await incidentsService.getIncidents();
         if (isMounted) setIncidents(data.incidents);
       } catch (err) {
+        if (isMounted) setFailed(true);
         console.error("Failed to fetch incidents", err);
       } finally {
         if (isMounted) setLoading(false);
@@ -32,7 +36,7 @@ export const Incidents: React.FC = () => {
     }
     
     return () => { isMounted = false; };
-  }, [isDemoMode]);
+  }, [isDemoMode, attempt]);
 
   const handleExport = () => {
     const headers = ['Incident ID', 'Type', 'Severity', 'User', 'Source', 'Detected', 'Status'];
@@ -62,7 +66,7 @@ export const Incidents: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-6)' }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 'var(--space-6)' }}>
         <div>
           <h1 style={{ fontSize: '1.5rem', marginBottom: 'var(--space-1)', color: '#ffffff' }}>Incidents</h1>
           <p style={{ color: 'var(--text-secondary)' }}>Review and triage detected security incidents.</p>
@@ -87,7 +91,11 @@ export const Incidents: React.FC = () => {
       </header>
 
       <IncidentFilters />
-      <IncidentTable incidents={incidents} loading={loading} />
+      {failed && isDemoMode ? (
+        <p role="alert">Could not load incidents. <button onClick={() => setAttempt(n => n + 1)}>Retry</button></p>
+      ) : isDemoMode && !loading && !incidents.length ? (
+        <p role="status">No incidents to review.</p>
+      ) : <IncidentTable incidents={incidents} loading={loading} />}
     </div>
   );
 };
